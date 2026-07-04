@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEA II — A Camada de Tokenização | Investplus × Polygon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #0F2438;
+    --navy-2: #16344F;
+    --paper: #FBFAF6;
+    --paper-2: #F2EFE7;
+    --bronze: #A8703D;
+    --bronze-2: #C68A52;
+    --teal: #1F6F64;
+    --teal-2: #2C8A7B;
+    --ink: #26333E;
+    --slate: #55636F;
+    --hairline: #DAD4C6;
+    --hairline-dark: rgba(251,250,246,0.16);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{-webkit-font-smoothing:antialiased;}
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height:1.5;
+  }
+  .sheet{
+    max-width: 1080px;
+    margin: 0 auto;
+    background: var(--paper);
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-weight:500;
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    background: linear-gradient(155deg, var(--navy) 0%, var(--navy-2) 62%, #123246 100%);
+    color: var(--paper);
+    padding: 40px 56px 46px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(251,250,246,0.035) 0 1px, transparent 1px 84px),
+      repeating-linear-gradient(0deg, rgba(251,250,246,0.035) 0 1px, transparent 1px 84px);
+    pointer-events:none;
+  }
+  .hero-top{
+    display:flex; justify-content:space-between; align-items:center;
+    position:relative; z-index:1;
+    margin-bottom:30px;
+  }
+  .brandmark{ display:flex; align-items:center; gap:10px; }
+  .brandmark .dot{
+    width:9px; height:9px; border-radius:50%;
+    background: var(--bronze-2);
+    box-shadow: 0 0 0 3px rgba(198,138,82,0.22);
+  }
+  .brandmark span{ color: rgba(251,250,246,0.75); }
+  .chain-tag{
+    color: rgba(251,250,246,0.55);
+  }
+  .hero-grid{
+    position:relative; z-index:1;
+    display:grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 40px;
+    align-items:end;
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: 42px;
+    line-height:1.12;
+    letter-spacing:-0.01em;
+    max-width: 620px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color: var(--bronze-2);
+  }
+  .hero p.lede{
+    margin-top:16px;
+    max-width: 560px;
+    font-size:15.5px;
+    color: rgba(251,250,246,0.78);
+    font-weight:400;
+  }
+  .stamp{
+    justify-self:end;
+    width: 168px; height:168px;
+    border: 1.5px solid rgba(251,250,246,0.35);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    flex-shrink:0;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute; inset:9px;
+    border: 1px dashed rgba(198,138,82,0.55);
+    border-radius:50%;
+  }
+  .stamp-inner{ text-align:center; }
+  .stamp-inner .check{
+    font-size:20px; color: var(--bronze-2); margin-bottom:4px;
+  }
+  .stamp-inner .l1{ font-size:10px; letter-spacing:0.12em; color:rgba(251,250,246,0.85); text-transform:uppercase; font-weight:600;}
+  .stamp-inner .l2{ font-size:9.5px; color:rgba(251,250,246,0.5); margin-top:3px; font-family:'IBM Plex Mono', monospace;}
+
+  /* ===== STAT STRIP ===== */
+  .stats{
+    display:grid; grid-template-columns: repeat(4,1fr);
+    background: #0B1D2E;
+    position:relative; z-index:1;
+  }
+  .stat{
+    padding: 18px 24px;
+    border-right: 1px solid rgba(251,250,246,0.1);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family:'Fraunces', serif; font-size:22px; color: var(--paper); font-weight:600;}
+  .stat .lbl{ font-size:10.5px; color: rgba(251,250,246,0.55); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px;}
+
+  /* ===== SECTIONS ===== */
+  section{ padding: 34px 56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:18px;}
+  .section-head .idx{ color: var(--bronze); }
+  .section-head h2{
+    font-family:'Fraunces', serif; font-weight:600; font-size:23px; color:var(--navy);
+  }
+  .rule{ border:none; border-top:1px solid var(--hairline); }
+
+  /* --- Por que tokenizar --- */
+  .why{ background: var(--paper); }
+  .why-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:0; border:1px solid var(--hairline); border-radius:6px; overflow:hidden; }
+  .why-col{ padding:20px 24px; }
+  .why-col.problem{ background: #FBF7F0; border-right:1px solid var(--hairline); }
+  .why-col.solution{ background: #F4F9F7; }
+  .why-col h3{ font-size:12px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; font-weight:700; }
+  .why-col.problem h3{ color: #9B5A24; }
+  .why-col.solution h3{ color: var(--teal); }
+  .why-col ul{ list-style:none; }
+  .why-col li{ font-size:13.5px; color:var(--slate); padding:6px 0 6px 18px; position:relative; }
+  .why-col li::before{ content:"–"; position:absolute; left:0; color:inherit; }
+  .why-col.problem li::before{ color:#B87438; }
+  .why-col.solution li::before{ color:var(--teal); }
+
+  /* --- Ciclo de vida on-chain --- */
+  .lifecycle{ background: var(--paper-2); }
+  .chain-row{ display:flex; align-items:center; gap:0; margin-top:6px;}
+  .block{
+    flex:1;
+    background: var(--navy);
+    color: var(--paper);
+    border-radius:8px;
+    padding:16px 18px;
+    position:relative;
+  }
+  .block .n{ font-family:'IBM Plex Mono', monospace; font-size:10px; color: var(--bronze-2); margin-bottom:4px;}
+  .block .t{ font-family:'Fraunces', serif; font-size:16px; font-weight:600;}
+  .link{ width:26px; height:2px; background: var(--hairline); position:relative; flex-shrink:0; }
+  .link::after{ content:"→"; position:absolute; top:-9px; left:2px; color: var(--bronze); font-size:14px;}
+
+  .phase-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+  .phase{ border:1px solid var(--hairline); border-radius:8px; padding:16px 18px; background: var(--paper); }
+  .phase .tag{ font-size:10px; text-transform:uppercase; letter-spacing:0.08em; font-weight:700; color: var(--bronze); margin-bottom:6px;}
+  .phase p{ font-size:13px; color: var(--slate); }
+
+  /* --- Diferenciais grid --- */
+  .diffs{ background: var(--paper); }
+  .diff-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; }
+  .diff{
+    border:1px solid var(--hairline);
+    border-radius:8px;
+    padding:16px 16px 14px;
+    background: var(--paper);
+  }
+  .diff .mk{ color: var(--teal); font-family:'IBM Plex Mono', monospace; font-size:11px; margin-bottom:8px; display:block;}
+  .diff h4{ font-size:13.5px; font-weight:700; color: var(--navy); margin-bottom:5px; line-height:1.3;}
+  .diff p{ font-size:12.3px; color: var(--slate); line-height:1.45;}
+
+  /* --- Por que importa para vocês --- */
+  .matters{ background: var(--navy); color: var(--paper); }
+  .matters .section-head h2{ color: var(--paper); }
+  .matters .section-head .idx{ color: var(--bronze-2); }
+  .matter-list{ display:grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; }
+  .matter-item{ display:flex; gap:12px; }
+  .matter-item .num{ font-family:'Fraunces', serif; font-size:20px; color: var(--bronze-2); flex-shrink:0; width:28px;}
+  .matter-item h4{ font-size:14px; font-weight:600; margin-bottom:4px; }
+  .matter-item p{ font-size:12.8px; color: rgba(251,250,246,0.68); line-height:1.5;}
+
+  /* --- Footer / CTA --- */
+  footer{
+    background: var(--paper-2);
+    padding: 26px 56px 30px;
+    display:flex; justify-content:space-between; align-items:center;
+    border-top: 1px solid var(--hairline);
+  }
+  footer .fnote{ font-size:11.5px; color: var(--slate); max-width:560px; }
+  footer .cta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.06em;
+    background: var(--bronze);
+    color: var(--paper);
+    padding:11px 20px;
+    border-radius:4px;
+    white-space:nowrap;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  .confidential{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color: var(--slate);
+    padding: 12px;
+    background: var(--paper);
+    text-transform:uppercase;
+  }
+
+  @media print{
+    body{ background: white; }
+    .sheet{ max-width:100%; }
+  }
+  @media (max-width: 820px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .stamp{ display:none; }
+    .stats{ grid-template-columns: repeat(2,1fr); }
+    .why-grid{ grid-template-columns:1fr; }
+    .why-col.problem{ border-right:none; border-bottom:1px solid var(--hairline);}
+    .diff-grid{ grid-template-columns: 1fr 1fr; }
+    .matter-list{ grid-template-columns:1fr; }
+    .chain-row{ flex-direction:column; }
+    .link{ width:2px; height:20px; }
+    .link::after{ content:"↓"; top:2px; left:-6px; }
+    section, .hero, footer{ padding-left:24px; padding-right:24px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="brandmark">
+        <span class="dot"></span>
+        <span class="eyebrow">CEA II · SPE Oportunity Ltda</span>
+      </div>
+      <div class="eyebrow chain-tag">Polygon Mainnet · Chain ID 137</div>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>O crédito já está estruturado.<br>A <em>tokenização</em> é o que o torna à prova de dúvida.</h1>
+        <p class="lede">Uma camada complementar de rastreabilidade on-chain para a operação de R$10 milhões via CCB — sem alterar a estrutura jurídica regulada pela Investplus (CVM Res. 88/2022), e somando a ela um registro público, auditável e imutável de cada condição e cada pagamento.</p>
+      </div>
+      <div class="stamp">
+        <div class="stamp-inner">
+          <div class="check">✓</div>
+          <div class="l1">Verificável on-chain</div>
+          <div class="l2">polygonscan.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">51/51</div><div class="lbl">testes automatizados</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">KYC bilateral nativo</div></div>
+    <div class="stat"><div class="num">18</div><div class="lbl">pagamentos auditáveis</div></div>
+    <div class="stat"><div class="num">2 fases</div><div class="lbl">garantia rastreada on-chain</div></div>
+  </div>
+
+  <!-- POR QUE TOKENIZAR -->
+  <section class="why">
+    <div class="section-head"><span class="eyebrow idx">01</span><h2>Por que somar tokenização a uma oferta que já é regulada</h2></div>
+    <div class="why-grid">
+      <div class="why-col problem">
+        <h3>O que um investidor sofisticado ainda questiona</h3>
+        <ul>
+          <li>Como confirmar que as condições pactuadas (taxa, prazo, garantia) não mudam depois da adesão</li>
+          <li>Como acompanhar a evolução da garantia — Fase 1 para Fase 2 — sem depender só de comunicado da plataforma</li>
+          <li>Como verificar, de forma independente, que os 18 pagamentos de juros realmente ocorreram como prometido</li>
+          <li>Por que confiar nesta oferta mais do que em outra CCB estruturada qualquer no mercado de ECF</li>
+        </ul>
+      </div>
+      <div class="why-col solution">
+        <h3>O que a camada de tokenização resolve</h3>
+        <ul>
+          <li>Metadados do título — CNPJ da SPE, número da CCB, datas, taxa — gravados de forma imutável no contrato</li>
+          <li>Fase de garantia (Fase 1 → Fase 2) exposta on-chain, publicamente rastreável a qualquer momento</li>
+          <li>Espelho auditável de cada pagamento mensal, verificável por qualquer parte no Polygonscan</li>
+          <li>Um diferencial competitivo concreto frente a ofertas de crédito estruturado sem essa camada</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CICLO DE VIDA -->
+  <section class="lifecycle">
+    <div class="section-head"><span class="eyebrow idx">02</span><h2>O contrato acompanha a operação do início ao fim</h2></div>
+    <div class="chain-row">
+      <div class="block"><div class="n">ETAPA 01</div><div class="t">Captação</div></div>
+      <div class="link"></div>
+      <div class="block"><div class="n">ETAPA 02</div><div class="t">Vigente</div></div>
+      <div class="link"></div>
+      <div class="block"><div class="n">ETAPA 03</div><div class="t">Vencido</div></div>
+      <div class="link"></div>
+      <div class="block"><div class="n">ETAPA 04</div><div class="t">Liquidado</div></div>
+    </div>
+    <div class="phase-row">
+      <div class="phase">
+        <div class="tag">Fase 1 — desde a captação</div>
+        <p>Cessão fiduciária de direitos contratuais, enquanto o terreno segue em processo de quitação. Estado registrado e visível on-chain desde o primeiro dia.</p>
+      </div>
+      <div class="phase">
+        <div class="tag">Fase 2 — pós-quitação do terreno</div>
+        <p>Transição para alienação fiduciária do imóvel. A mudança de fase é um evento público no contrato — não depende de um comunicado que o investidor precisa confiar sem verificar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIFERENCIAIS TÉCNICOS -->
+  <section class="diffs">
+    <div class="section-head"><span class="eyebrow idx">03</span><h2>O que já está construído e testado</h2></div>
+    <div class="diff-grid">
+      <div class="diff"><span class="mk">01</span><h4>Hash da CVM no deploy</h4><p>O hash do CIC registrado na CVM é gravado de forma imutável no momento em que o contrato entra em produção.</p></div>
+      <div class="diff"><span class="mk">02</span><h4>KYC bilateral nativo</h4><p>Só investidores aprovados pela Investplus podem deter ou transferir o token — compliance embutido em toda transferência.</p></div>
+      <div class="diff"><span class="mk">03</span><h4>Resgate proporcional automático</h4><p>Denominador fixado no momento da liquidação; falha de resgate sequencial identificada e corrigida em bateria de testes.</p></div>
+      <div class="diff"><span class="mk">04</span><h4>51 testes, ciclo completo</h4><p>Cobertura automatizada de toda a jornada do título — captação, vigência, vencimento, liquidação — 100% passando.</p></div>
+      <div class="diff"><span class="mk">05</span><h4>Validado em testnet antes do mainnet</h4><p>Ciclo completo simulado na Polygon Amoy, sem risco, antes de qualquer deploy em produção com capital real.</p></div>
+      <div class="diff"><span class="mk">06</span><h4>Whitelist em lote</h4><p>Sincronização de investidores aprovados projetada para escalar com a base — não trava com o crescimento da oferta.</p></div>
+    </div>
+  </section>
+
+  <!-- POR QUE IMPORTA PARA O GRUPO PROPRIETÁRIO -->
+  <section class="matters">
+    <div class="section-head"><span class="eyebrow idx">04</span><h2>O que isso muda para o grupo proprietário do imóvel</h2></div>
+    <div class="matter-list">
+      <div class="matter-item">
+        <div class="num">01</div>
+        <div><h4>Menos objeção, captação mais rápida</h4><p>Um investidor que consegue verificar a operação por conta própria negocia com menos fricção e menos idas e vindas.</p></div>
+      </div>
+      <div class="matter-item">
+        <div class="num">02</div>
+        <div><h4>Diferenciação real no mercado de ECF</h4><p>Poucas ofertas de CCB estruturada no Brasil hoje oferecem rastreabilidade pública on-chain — isso é um argumento comercial, não um detalhe técnico.</p></div>
+      </div>
+      <div class="matter-item">
+        <div class="num">03</div>
+        <div><h4>Menos espaço para disputa sobre o pactuado</h4><p>Condições e pagamentos registrados de forma imutável reduzem divergências de interpretação ao longo dos 18 meses.</p></div>
+      </div>
+      <div class="matter-item">
+        <div class="num">04</div>
+        <div><h4>Reforça, não substitui, a estrutura já aprovada</h4><p>A Investplus continua sendo a fonte de verdade legal e regulatória — o contrato é um espelho auditável por cima dela, sem novo risco jurídico.</p></div>
+      </div>
+      <div class="matter-item">
+        <div class="num">05</div>
+        <div><h4>Infraestrutura reaproveitável</h4><p>Uma vez construída, a mesma camada serve para as próximas captações e SPEs do grupo — o investimento se amortiza além do CEA II.</p></div>
+      </div>
+      <div class="matter-item">
+        <div class="num">06</div>
+        <div><h4>Zero exposição de juros no contrato</h4><p>Nenhum recurso referente a juros transita pelo contrato durante a vigência — apenas o principal, no vencimento, para resgate dos holders.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="fnote">Camada de tokenização proposta para a operação CEA II — complementar à estrutura jurídica e regulatória já conduzida pela Investplus sob a Resolução CVM nº 88/2022. Sem substituição de instrumentos, sem novo risco regulatório.</p>
+    <div class="cta">Agendar apresentação técnica →</div>
+  </footer>
+  <div class="confidential">Confidencial — material de apresentação comercial · Não constitui oferta pública</div>
+
+</div>
+</body>
+</html>
